@@ -11,6 +11,7 @@ import { authRouter } from './routes/auth';
 import { cartRouter } from './routes/cart';
 import { catalogRouter } from './routes/catalog';
 import { healthRouter } from './routes/health';
+import { libraryRouter } from './routes/library';
 import { ordersRouter } from './routes/orders';
 import { searchRouter } from './routes/search';
 
@@ -69,6 +70,7 @@ export function createApp(opts: CreateAppOptions = {}) {
   api.use(searchRouter);
   api.use(cartRouter);
   api.use(ordersRouter);
+  api.use(libraryRouter);
 
   app.use('/api/v1', api);
 
