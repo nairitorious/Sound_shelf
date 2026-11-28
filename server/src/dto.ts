@@ -56,6 +56,22 @@ export interface AlbumDetailDTO extends AlbumSummaryDTO {
   tracks: TrackDTO[];
 }
 
+export interface CartItemDTO {
+  id: string;
+  itemType: 'TRACK' | 'ALBUM';
+  itemId: string;
+  title: string;
+  artistName: string;
+  coverUrl: string;
+  pricePaise: number;
+}
+
+export interface CartDTO {
+  items: CartItemDTO[];
+  totalPaise: number;
+  itemCount: number;
+}
+
 export interface Paged<T> {
   items: T[];
   page: number;

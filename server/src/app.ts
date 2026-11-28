@@ -8,6 +8,7 @@ import { config } from './config';
 import { logger } from './logger';
 import { errorHandler } from './middleware/error';
 import { authRouter } from './routes/auth';
+import { cartRouter } from './routes/cart';
 import { catalogRouter } from './routes/catalog';
 import { healthRouter } from './routes/health';
 import { searchRouter } from './routes/search';
@@ -65,6 +66,7 @@ export function createApp(opts: CreateAppOptions = {}) {
   api.use(authRouter);
   api.use(catalogRouter);
   api.use(searchRouter);
+  api.use(cartRouter);
 
   app.use('/api/v1', api);
 
