@@ -6,9 +6,12 @@ import { CartPage } from './pages/CartPage';
 import { CheckoutPage } from './pages/CheckoutPage';
 import { ComingSoonPage } from './pages/ComingSoonPage';
 import { HomePage } from './pages/HomePage';
+import { LibraryPage } from './pages/LibraryPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { OrderConfirmationPage } from './pages/OrderConfirmationPage';
+import { OrderReceiptPage } from './pages/OrderReceiptPage';
+import { OrdersPage } from './pages/OrdersPage';
 import { RouteErrorPage } from './pages/RouteErrorPage';
 import { SearchPage } from './pages/SearchPage';
 import { SignupPage } from './pages/SignupPage';
@@ -50,7 +53,7 @@ const router = createBrowserRouter([
         path: 'library',
         element: (
           <ProtectedRoute>
-            <ComingSoonPage title="My library" />
+            <LibraryPage />
           </ProtectedRoute>
         ),
         errorElement: <RouteErrorPage />,
@@ -59,7 +62,7 @@ const router = createBrowserRouter([
         path: 'orders',
         element: (
           <ProtectedRoute>
-            <ComingSoonPage title="Orders" />
+            <OrdersPage />
           </ProtectedRoute>
         ),
         errorElement: <RouteErrorPage />,
@@ -68,7 +71,7 @@ const router = createBrowserRouter([
         path: 'orders/:id',
         element: (
           <ProtectedRoute>
-            <ComingSoonPage title="Order receipt" />
+            <OrderReceiptPage />
           </ProtectedRoute>
         ),
         errorElement: <RouteErrorPage />,

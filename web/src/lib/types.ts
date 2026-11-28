@@ -114,3 +114,16 @@ export interface CreateOrderResponseDTO {
   order: OrderDTO;
   payment: PaymentChallengeDTO;
 }
+
+export interface LibraryItemDTO {
+  track: TrackDTO;
+  purchasedAt: string;
+  downloadsUsed: number;
+  downloadsRemaining: number;
+}
+
+export interface DownloadResponseDTO {
+  url: string;
+  expiresInSeconds: number;
+  downloadsRemaining: number;
+}
