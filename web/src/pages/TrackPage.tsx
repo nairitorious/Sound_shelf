@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { Check, Music, Play, ShoppingBag } from 'lucide-react';
+import clsx from 'clsx';
+import { Check, Heart, Music, Play, ShoppingBag } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { EmptyState } from '../components/states/EmptyState';
 import { ErrorState } from '../components/states/ErrorState';
@@ -8,6 +9,7 @@ import { TrackRow } from '../components/TrackRow';
 import { Button } from '../components/ui/Button';
 import { PriceTag } from '../components/ui/PriceTag';
 import { useCart } from '../hooks/useCart';
+import { useWishlist } from '../hooks/useWishlist';
 import { apiFetch } from '../lib/api';
 import { formatDuration } from '../lib/format';
 import type { AlbumDetailDTO, TrackDTO } from '../lib/types';
@@ -17,6 +19,7 @@ import { usePlayer } from '../store/player';
 export function TrackPage() {
   const { id } = useParams<{ id: string }>();
   const { addItem, isInCart, isAdding } = useCart();
+  const { toggle: toggleWishlist } = useWishlist();
   const openDrawer = useCartStore((s) => s.openDrawer);
   const currentTrackId = usePlayer((s) =>
     s.index >= 0 && s.index < s.queue.length ? s.queue[s.index].id : null,
@@ -97,7 +100,14 @@ export function TrackPage() {
             {track.title}
           </h1>
           <p className="text-sm text-muted">
-            by <span className="font-medium text-text">{track.artist.name}</span> · from{' '}
+            by{' '}
+            <Link
+              to={`/artist/${track.artist.id}`}
+              className="font-medium text-text hover:text-accent hover:underline"
+            >
+              {track.artist.name}
+            </Link>{' '}
+            · from{' '}
             <Link to={`/album/${track.album.id}`} className="font-medium text-accent hover:underline">
               {track.album.title}
             </Link>
@@ -137,6 +147,19 @@ export function TrackPage() {
                 Add to cart
               </Button>
             )}
+            <Button
+              variant="secondary"
+              onClick={() => toggleWishlist('TRACK', track.id, track.inWishlist)}
+              aria-label={
+                track.inWishlist ? 'Remove track from wishlist' : 'Add track to wishlist'
+              }
+              aria-pressed={track.inWishlist}
+            >
+              <Heart
+                className={clsx('h-4 w-4', track.inWishlist && 'fill-current text-danger')}
+                aria-hidden="true"
+              />
+            </Button>
           </div>
         </div>
       </div>

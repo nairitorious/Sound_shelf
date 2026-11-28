@@ -127,3 +127,14 @@ export interface DownloadResponseDTO {
   expiresInSeconds: number;
   downloadsRemaining: number;
 }
+
+export interface WishlistResponseDTO {
+  tracks: TrackDTO[];
+  albums: AlbumSummaryDTO[];
+}
+
+export interface ArtistDetailDTO {
+  artist: ArtistDTO;
+  albums: AlbumSummaryDTO[];
+  popularTracks: TrackDTO[];
+}

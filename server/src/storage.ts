@@ -35,23 +35,48 @@ export async function putObject(
 }
 
 export async function objectExists(bucket: string, key: string): Promise<boolean> {
+  const info = await headObjectInfo(bucket, key);
+  return info !== null;
+}
+
+export async function headObjectInfo(
+  bucket: string,
+  key: string,
+): Promise<{ contentLength?: number; contentType?: string } | null> {
   try {
-    await s3.send(
+    const res = await s3.send(
       new HeadObjectCommand({
         Bucket: bucket,
         Key: key,
       }),
     );
-    return true;
+    return {
+      contentLength: res.ContentLength,
+      contentType: res.ContentType,
+    };
   } catch (err: unknown) {
     const status = (err as { $metadata?: { httpStatusCode?: number }; name?: string })
       .$metadata?.httpStatusCode;
     const name = (err as { name?: string }).name;
     if (status === 404 || name === 'NotFound' || name === 'NoSuchKey') {
-      return false;
+      return null;
     }
     throw err;
   }
+}
+
+export async function getObjectBuffer(bucket: string, key: string): Promise<Buffer> {
+  const res = await s3.send(
+    new GetObjectCommand({
+      Bucket: bucket,
+      Key: key,
+    }),
+  );
+  if (!res.Body) {
+    throw new Error(`Empty S3 body for ${bucket}/${key}`);
+  }
+  const bytes = await res.Body.transformToByteArray();
+  return Buffer.from(bytes);
 }
 
 export function publicUrl(key: string): string {

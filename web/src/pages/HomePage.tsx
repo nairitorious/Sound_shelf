@@ -84,8 +84,14 @@ export function HomePage() {
                 {heroAlbum.title}
               </h1>
               <p className="text-sm text-muted">
-                by <span className="font-medium text-text">{heroAlbum.artist.name}</span> ·{' '}
-                {heroAlbum.trackCount} tracks · <PriceTag paise={heroAlbum.pricePaise} />
+                by{' '}
+                <Link
+                  to={`/artist/${heroAlbum.artist.id}`}
+                  className="font-medium text-text hover:text-accent hover:underline"
+                >
+                  {heroAlbum.artist.name}
+                </Link>{' '}
+                · {heroAlbum.trackCount} tracks · <PriceTag paise={heroAlbum.pricePaise} />
               </p>
               <div className="pt-1">
                 <Link

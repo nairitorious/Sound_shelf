@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { Check, Disc3, Play, ShoppingBag } from 'lucide-react';
-import { useParams } from 'react-router-dom';
+import clsx from 'clsx';
+import { Check, Disc3, Heart, Play, ShoppingBag } from 'lucide-react';
+import { Link, useParams } from 'react-router-dom';
 import { EmptyState } from '../components/states/EmptyState';
 import { ErrorState } from '../components/states/ErrorState';
 import { Skeleton } from '../components/states/Skeleton';
@@ -8,6 +9,7 @@ import { TrackRow } from '../components/TrackRow';
 import { Button } from '../components/ui/Button';
 import { PriceTag } from '../components/ui/PriceTag';
 import { useCart } from '../hooks/useCart';
+import { useWishlist } from '../hooks/useWishlist';
 import { apiFetch } from '../lib/api';
 import type { AlbumDetailDTO } from '../lib/types';
 import { useCartStore } from '../store/cart';
@@ -16,6 +18,7 @@ import { usePlayer } from '../store/player';
 export function AlbumPage() {
   const { id } = useParams<{ id: string }>();
   const { addItem, isInCart, isAdding } = useCart();
+  const { toggle: toggleWishlist } = useWishlist();
   const openDrawer = useCartStore((s) => s.openDrawer);
   const currentTrackId = usePlayer((s) =>
     s.index >= 0 && s.index < s.queue.length ? s.queue[s.index].id : null,
@@ -92,8 +95,14 @@ export function AlbumPage() {
             {album.title}
           </h1>
           <p className="text-sm text-muted">
-            by <span className="font-medium text-text">{album.artist.name}</span> ·{' '}
-            {album.trackCount} tracks
+            by{' '}
+            <Link
+              to={`/artist/${album.artist.id}`}
+              className="font-medium text-text hover:text-accent hover:underline"
+            >
+              {album.artist.name}
+            </Link>{' '}
+            · {album.trackCount} tracks
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <PriceTag paise={album.pricePaise} className="text-xl font-bold text-text" />
@@ -128,6 +137,19 @@ export function AlbumPage() {
                 Add album to cart
               </Button>
             )}
+            <Button
+              variant="secondary"
+              onClick={() => toggleWishlist('ALBUM', album.id, album.inWishlist)}
+              aria-label={
+                album.inWishlist ? 'Remove album from wishlist' : 'Add album to wishlist'
+              }
+              aria-pressed={album.inWishlist}
+            >
+              <Heart
+                className={clsx('h-4 w-4', album.inWishlist && 'fill-current text-danger')}
+                aria-hidden="true"
+              />
+            </Button>
           </div>
         </div>
       </div>

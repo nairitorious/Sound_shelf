@@ -1,7 +1,8 @@
 import clsx from 'clsx';
-import { Check, Pause, Play, ShoppingBag } from 'lucide-react';
+import { Check, Heart, Pause, Play, ShoppingBag } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../hooks/useCart';
+import { useWishlist } from '../hooks/useWishlist';
 import { formatDuration } from '../lib/format';
 import type { TrackDTO } from '../lib/types';
 import { useCartStore } from '../store/cart';
@@ -23,6 +24,7 @@ export function TrackRow({
   onPlay,
 }: TrackRowProps) {
   const { addItem, isInCart, isAdding } = useCart();
+  const { toggle: toggleWishlist } = useWishlist();
   const openDrawer = useCartStore((s) => s.openDrawer);
   const inCart = isInCart('TRACK', track.id);
 
@@ -30,7 +32,7 @@ export function TrackRow({
     <div
       onDoubleClick={() => onPlay?.()}
       className={clsx(
-        'group flex items-center gap-2.5 rounded-card border px-3 py-2.5 transition-colors sm:gap-3',
+        'group flex items-center gap-2 rounded-card border px-3 py-2.5 transition-colors sm:gap-3',
         isCurrent
           ? 'border-accent/60 bg-accent/10'
           : 'border-border bg-surface hover:border-accent/40',
@@ -71,7 +73,12 @@ export function TrackRow({
         >
           {track.title}
         </Link>
-        <p className="truncate text-xs text-muted">{track.artist.name}</p>
+        <Link
+          to={`/artist/${track.artist.id}`}
+          className="block truncate text-xs text-muted hover:text-text hover:underline"
+        >
+          {track.artist.name}
+        </Link>
       </div>
 
       <span className="hidden w-12 shrink-0 text-right text-xs text-muted sm:inline">
@@ -80,8 +87,28 @@ export function TrackRow({
 
       <PriceTag paise={track.pricePaise} className="shrink-0 text-xs font-semibold text-text sm:text-sm" />
 
+      <button
+        type="button"
+        onClick={() => toggleWishlist('TRACK', track.id, track.inWishlist)}
+        aria-label={
+          track.inWishlist
+            ? `Remove ${track.title} from wishlist`
+            : `Add ${track.title} to wishlist`
+        }
+        aria-pressed={track.inWishlist}
+        className={clsx(
+          'rounded-btn p-1.5 transition-colors',
+          track.inWishlist ? 'text-danger' : 'text-muted hover:text-text',
+        )}
+      >
+        <Heart
+          className={clsx('h-4 w-4', track.inWishlist && 'fill-current')}
+          aria-hidden="true"
+        />
+      </button>
+
       {track.owned ? (
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success/15 px-2.5 py-1 text-xs font-medium text-success">
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-success/15 px-2 py-1 text-xs font-medium text-success">
           <Check className="h-3 w-3" aria-hidden="true" />
           Owned
         </span>

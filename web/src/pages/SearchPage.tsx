@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { Search as SearchIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { AlbumGrid } from '../components/cards/AlbumGrid';
 import { GenrePills } from '../components/GenrePills';
 import { EmptyState } from '../components/states/EmptyState';
@@ -313,15 +313,18 @@ export function SearchPage() {
             artists.length > 0 ? (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {artists.map((artist) => (
-                  <div
+                  <Link
                     key={artist.id}
-                    className="rounded-card border border-border bg-surface p-4"
+                    to={`/artist/${artist.id}`}
+                    className="rounded-card border border-border bg-surface p-4 transition-colors hover:border-accent/60"
                   >
-                    <h3 className="text-base font-semibold text-text">{artist.name}</h3>
+                    <h3 className="text-base font-semibold text-text hover:text-accent">
+                      {artist.name}
+                    </h3>
                     {artist.bio && (
-                      <p className="mt-1 text-sm text-muted">{artist.bio}</p>
+                      <p className="mt-1 line-clamp-2 text-sm text-muted">{artist.bio}</p>
                     )}
-                  </div>
+                  </Link>
                 ))}
               </div>
             ) : (

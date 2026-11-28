@@ -2,6 +2,9 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { Layout } from './components/layout/Layout';
 import { AdminRoute, ProtectedRoute } from './components/ProtectedRoute';
 import { AlbumPage } from './pages/AlbumPage';
+import { AdminAlbumFormPage } from './pages/admin/AdminAlbumFormPage';
+import { AdminAlbumsPage } from './pages/admin/AdminAlbumsPage';
+import { ArtistPage } from './pages/ArtistPage';
 import { CartPage } from './pages/CartPage';
 import { CheckoutPage } from './pages/CheckoutPage';
 import { ComingSoonPage } from './pages/ComingSoonPage';
@@ -16,6 +19,7 @@ import { RouteErrorPage } from './pages/RouteErrorPage';
 import { SearchPage } from './pages/SearchPage';
 import { SignupPage } from './pages/SignupPage';
 import { TrackPage } from './pages/TrackPage';
+import { WishlistPage } from './pages/WishlistPage';
 
 const router = createBrowserRouter([
   {
@@ -27,7 +31,7 @@ const router = createBrowserRouter([
       { path: 'search', element: <SearchPage />, errorElement: <RouteErrorPage /> },
       { path: 'album/:id', element: <AlbumPage />, errorElement: <RouteErrorPage /> },
       { path: 'track/:id', element: <TrackPage />, errorElement: <RouteErrorPage /> },
-      { path: 'artist/:id', element: <ComingSoonPage title="Artist" />, errorElement: <RouteErrorPage /> },
+      { path: 'artist/:id', element: <ArtistPage />, errorElement: <RouteErrorPage /> },
       { path: 'login', element: <LoginPage />, errorElement: <RouteErrorPage /> },
       { path: 'signup', element: <SignupPage />, errorElement: <RouteErrorPage /> },
       { path: 'cart', element: <CartPage />, errorElement: <RouteErrorPage /> },
@@ -80,7 +84,7 @@ const router = createBrowserRouter([
         path: 'wishlist',
         element: (
           <ProtectedRoute>
-            <ComingSoonPage title="Wishlist" />
+            <WishlistPage />
           </ProtectedRoute>
         ),
         errorElement: <RouteErrorPage />,
@@ -98,7 +102,7 @@ const router = createBrowserRouter([
         path: 'admin/albums',
         element: (
           <AdminRoute>
-            <ComingSoonPage title="Admin albums" />
+            <AdminAlbumsPage />
           </AdminRoute>
         ),
         errorElement: <RouteErrorPage />,
@@ -107,7 +111,7 @@ const router = createBrowserRouter([
         path: 'admin/albums/new',
         element: (
           <AdminRoute>
-            <ComingSoonPage title="New album" />
+            <AdminAlbumFormPage />
           </AdminRoute>
         ),
         errorElement: <RouteErrorPage />,
@@ -116,7 +120,7 @@ const router = createBrowserRouter([
         path: 'admin/albums/:id',
         element: (
           <AdminRoute>
-            <ComingSoonPage title="Edit album" />
+            <AdminAlbumFormPage />
           </AdminRoute>
         ),
         errorElement: <RouteErrorPage />,
