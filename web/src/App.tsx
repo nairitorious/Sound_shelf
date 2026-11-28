@@ -4,10 +4,10 @@ import { AdminRoute, ProtectedRoute } from './components/ProtectedRoute';
 import { AlbumPage } from './pages/AlbumPage';
 import { AdminAlbumFormPage } from './pages/admin/AdminAlbumFormPage';
 import { AdminAlbumsPage } from './pages/admin/AdminAlbumsPage';
+import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { ArtistPage } from './pages/ArtistPage';
 import { CartPage } from './pages/CartPage';
 import { CheckoutPage } from './pages/CheckoutPage';
-import { ComingSoonPage } from './pages/ComingSoonPage';
 import { HomePage } from './pages/HomePage';
 import { LibraryPage } from './pages/LibraryPage';
 import { LoginPage } from './pages/LoginPage';
@@ -93,7 +93,7 @@ const router = createBrowserRouter([
         path: 'admin',
         element: (
           <AdminRoute>
-            <ComingSoonPage title="Admin dashboard" />
+            <AdminDashboardPage />
           </AdminRoute>
         ),
         errorElement: <RouteErrorPage />,

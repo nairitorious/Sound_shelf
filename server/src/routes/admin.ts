@@ -304,3 +304,85 @@ adminRouter.post('/admin/uploads/sign', validate({ body: signUploadSchema }), as
   const uploadUrl = await presignPut(bucket, key, contentType, 600);
   res.json({ uploadUrl, key, bucket });
 }));
+
+adminRouter.get('/admin/stats', asyncHandler(async (_req, res) => {
+  const now = new Date();
+  const todayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const startUtc = new Date(todayUtc.getTime() - 29 * 24 * 60 * 60 * 1000);
+
+  const orders = await prisma.order.findMany({
+    where: {
+      status: 'PAID',
+      paidAt: { gte: startUtc },
+    },
+    include: { items: true },
+  });
+
+  const dailyMap = new Map<string, { revenuePaise: number; orders: number }>();
+  for (let i = 0; i < 30; i++) {
+    const d = new Date(startUtc.getTime() + i * 24 * 60 * 60 * 1000);
+    dailyMap.set(d.toISOString().slice(0, 10), { revenuePaise: 0, orders: 0 });
+  }
+
+  let revenuePaise = 0;
+  let unitsSold = 0;
+  const itemAgg = new Map<
+    string,
+    {
+      itemType: 'TRACK' | 'ALBUM';
+      itemId: string;
+      title: string;
+      artistName: string;
+      units: number;
+      revenuePaise: number;
+    }
+  >();
+
+  for (const order of orders) {
+    revenuePaise += order.totalPaise;
+    const dayKey = (order.paidAt ?? order.createdAt).toISOString().slice(0, 10);
+    const bucket = dailyMap.get(dayKey);
+    if (bucket) {
+      bucket.revenuePaise += order.totalPaise;
+      bucket.orders += 1;
+    }
+
+    for (const item of order.items) {
+      unitsSold += 1;
+      const key = `${item.itemType}:${item.itemId}`;
+      const existing = itemAgg.get(key) ?? {
+        itemType: item.itemType,
+        itemId: item.itemId,
+        title: item.title,
+        artistName: item.artistName,
+        units: 0,
+        revenuePaise: 0,
+      };
+      existing.units += 1;
+      existing.revenuePaise += item.pricePaise;
+      itemAgg.set(key, existing);
+    }
+  }
+
+  const topItems = Array.from(itemAgg.values())
+    .sort((a, b) => {
+      if (b.units !== a.units) return b.units - a.units;
+      if (b.revenuePaise !== a.revenuePaise) return b.revenuePaise - a.revenuePaise;
+      return a.title.localeCompare(b.title);
+    })
+    .slice(0, 5);
+
+  const daily = Array.from(dailyMap.entries()).map(([date, stats]) => ({
+    date,
+    revenuePaise: stats.revenuePaise,
+    orders: stats.orders,
+  }));
+
+  res.json({
+    revenuePaise,
+    orderCount: orders.length,
+    unitsSold,
+    topItems,
+    daily,
+  });
+}));

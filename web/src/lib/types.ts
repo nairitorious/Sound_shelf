@@ -138,3 +138,22 @@ export interface ArtistDetailDTO {
   albums: AlbumSummaryDTO[];
   popularTracks: TrackDTO[];
 }
+
+export interface AdminStatsDTO {
+  revenuePaise: number;
+  orderCount: number;
+  unitsSold: number;
+  topItems: {
+    itemType: 'TRACK' | 'ALBUM';
+    itemId: string;
+    title: string;
+    artistName: string;
+    units: number;
+    revenuePaise: number;
+  }[];
+  daily: {
+    date: string;
+    revenuePaise: number;
+    orders: number;
+  }[];
+}

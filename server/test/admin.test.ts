@@ -196,4 +196,94 @@ describe('Admin API', () => {
     expect(bigGen.status).toBe(400);
     expect(bigGen.body.error.code).toBe('VALIDATION_ERROR');
   });
+
+  it('aggregates 30-day sales stats excluding pending and older orders', async () => {
+    const { tracks, albums } = await createCatalogFixture();
+    const { user: admin, password } = await createUser({ email: 'stats-admin@example.com', role: 'ADMIN' });
+    const { user: buyer } = await createUser({ email: 'stats-buyer@example.com' });
+    const agent = await loginAs(app, admin.email, password);
+
+    const now = new Date();
+    const todayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 12, 0, 0));
+    const twoDaysAgo = new Date(todayUtc.getTime() - 2 * 24 * 60 * 60 * 1000);
+    const fiveDaysAgo = new Date(todayUtc.getTime() - 5 * 24 * 60 * 60 * 1000);
+    const fortyDaysAgo = new Date(todayUtc.getTime() - 40 * 24 * 60 * 60 * 1000);
+
+    await prisma.order.create({
+      data: {
+        userId: buyer.id,
+        status: 'PAID',
+        totalPaise: 1500,
+        provider: 'mock',
+        paidAt: todayUtc,
+        items: {
+          create: [{ itemType: 'TRACK', itemId: tracks[0].id, title: tracks[0].title, artistName: 'Neon Harbor', pricePaise: 1500 }],
+        },
+      },
+    });
+    await prisma.order.create({
+      data: {
+        userId: buyer.id,
+        status: 'PAID',
+        totalPaise: 21400,
+        provider: 'mock',
+        paidAt: twoDaysAgo,
+        items: {
+          create: [
+            { itemType: 'TRACK', itemId: tracks[0].id, title: tracks[0].title, artistName: 'Neon Harbor', pricePaise: 1500 },
+            { itemType: 'ALBUM', itemId: albums[0].id, title: albums[0].title, artistName: 'Neon Harbor', pricePaise: 19900 },
+          ],
+        },
+      },
+    });
+    await prisma.order.create({
+      data: {
+        userId: buyer.id,
+        status: 'PAID',
+        totalPaise: 1800,
+        provider: 'mock',
+        paidAt: fiveDaysAgo,
+        items: {
+          create: [{ itemType: 'TRACK', itemId: tracks[1].id, title: tracks[1].title, artistName: 'Neon Harbor', pricePaise: 1800 }],
+        },
+      },
+    });
+    // Pending order -> excluded
+    await prisma.order.create({
+      data: {
+        userId: buyer.id,
+        status: 'PENDING',
+        totalPaise: 50000,
+        provider: 'mock',
+        items: {
+          create: [{ itemType: 'ALBUM', itemId: albums[1].id, title: albums[1].title, artistName: 'Neon Harbor', pricePaise: 50000 }],
+        },
+      },
+    });
+    // Older than 30 days -> excluded
+    await prisma.order.create({
+      data: {
+        userId: buyer.id,
+        status: 'PAID',
+        totalPaise: 9900,
+        provider: 'mock',
+        paidAt: fortyDaysAgo,
+        items: {
+          create: [{ itemType: 'TRACK', itemId: tracks[2].id, title: tracks[2].title, artistName: 'Neon Harbor', pricePaise: 9900 }],
+        },
+      },
+    });
+
+    const res = await agent.get('/api/v1/admin/stats');
+    expect(res.status).toBe(200);
+    expect(res.body.revenuePaise).toBe(24700);
+    expect(res.body.orderCount).toBe(3);
+    expect(res.body.unitsSold).toBe(4);
+    expect(res.body.daily).toHaveLength(30);
+    expect(res.body.topItems[0].itemId).toBe(tracks[0].id);
+    expect(res.body.topItems[0].units).toBe(2);
+
+    const todayStr = todayUtc.toISOString().slice(0, 10);
+    expect(res.body.daily[29]).toEqual({ date: todayStr, revenuePaise: 1500, orders: 1 });
+  });
 });
