@@ -203,7 +203,7 @@ export function AdminAlbumsPage() {
           role="dialog"
           aria-modal="true"
           aria-label="Confirm delete album"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4"
         >
           <div className="w-full max-w-md space-y-4 rounded-card border border-border bg-surface p-6 shadow-xl">
             <h2 className="text-lg font-bold">Delete “{confirmDelete.title}”?</h2>

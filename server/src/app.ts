@@ -40,7 +40,10 @@ function makeLimiter(max: number): RequestHandler {
 }
 
 export function createApp(opts: CreateAppOptions = {}) {
-  const enableRateLimit = opts.rateLimit ?? config.NODE_ENV !== 'test';
+  const disableViaEnv =
+    config.NODE_ENV !== 'production' && process.env.DISABLE_RATE_LIMIT === 'true';
+  const enableRateLimit =
+    opts.rateLimit ?? (config.NODE_ENV !== 'test' && !disableViaEnv);
   const app = express();
 
   app.use(
@@ -70,9 +73,8 @@ export function createApp(opts: CreateAppOptions = {}) {
 
   if (enableRateLimit) {
     app.use('/api/v1', makeLimiter(100));
-    const authLimiter = makeLimiter(10);
-    app.use('/api/v1/auth/login', authLimiter);
-    app.use('/api/v1/auth/signup', authLimiter);
+    app.use('/api/v1/auth/login', makeLimiter(10));
+    app.use('/api/v1/auth/signup', makeLimiter(10));
   }
 
   const api = express.Router();

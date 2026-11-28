@@ -71,7 +71,7 @@ export function CartDrawer() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[60] flex justify-end bg-black/60 backdrop-blur-sm">
       <div
         className="flex-1"
         onClick={closeDrawer}
