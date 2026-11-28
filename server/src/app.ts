@@ -7,7 +7,10 @@ import pinoHttp from 'pino-http';
 import { config } from './config';
 import { logger } from './logger';
 import { errorHandler } from './middleware/error';
+import { authRouter } from './routes/auth';
+import { catalogRouter } from './routes/catalog';
 import { healthRouter } from './routes/health';
+import { searchRouter } from './routes/search';
 
 export interface CreateAppOptions {
   rateLimit?: boolean;
@@ -59,6 +62,9 @@ export function createApp(opts: CreateAppOptions = {}) {
 
   const api = express.Router();
   api.use(healthRouter);
+  api.use(authRouter);
+  api.use(catalogRouter);
+  api.use(searchRouter);
 
   app.use('/api/v1', api);
 
