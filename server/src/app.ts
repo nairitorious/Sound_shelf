@@ -1,0 +1,77 @@
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
+import express, { type RequestHandler } from 'express';
+import rateLimit from 'express-rate-limit';
+import helmet from 'helmet';
+import pinoHttp from 'pino-http';
+import { config } from './config';
+import { logger } from './logger';
+import { errorHandler } from './middleware/error';
+import { healthRouter } from './routes/health';
+
+export interface CreateAppOptions {
+  rateLimit?: boolean;
+}
+
+function makeLimiter(max: number): RequestHandler {
+  return rateLimit({
+    windowMs: 60 * 1000,
+    max,
+    standardHeaders: true,
+    legacyHeaders: false,
+    handler: (_req, res) => {
+      res.status(429).json({
+        error: {
+          code: 'RATE_LIMITED',
+          message: 'Too many requests, please try again later',
+        },
+      });
+    },
+  });
+}
+
+export function createApp(opts: CreateAppOptions = {}) {
+  const enableRateLimit = opts.rateLimit ?? config.NODE_ENV !== 'test';
+  const app = express();
+
+  app.use(
+    pinoHttp({
+      logger,
+      autoLogging: config.NODE_ENV !== 'test',
+    }),
+  );
+  app.use(helmet());
+  app.use(
+    cors({
+      origin: config.WEB_ORIGIN,
+      credentials: true,
+    }),
+  );
+  app.use(express.json({ limit: '100kb' }));
+  app.use(cookieParser());
+
+  if (enableRateLimit) {
+    app.use('/api/v1', makeLimiter(100));
+    const authLimiter = makeLimiter(10);
+    app.use('/api/v1/auth/login', authLimiter);
+    app.use('/api/v1/auth/signup', authLimiter);
+  }
+
+  const api = express.Router();
+  api.use(healthRouter);
+
+  app.use('/api/v1', api);
+
+  app.use((_req, res) => {
+    res.status(404).json({
+      error: {
+        code: 'NOT_FOUND',
+        message: 'Route not found',
+      },
+    });
+  });
+
+  app.use(errorHandler);
+
+  return app;
+}
