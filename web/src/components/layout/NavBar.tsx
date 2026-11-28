@@ -38,13 +38,13 @@ export function NavBar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-bg/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-3 px-4 lg:px-6">
-        <div className="flex items-center gap-6">
+      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4 lg:px-6">
+        <div className="flex min-w-0 items-center gap-4 sm:gap-6">
           <Link
             to="/"
-            className="flex items-center gap-2 text-lg font-bold tracking-tight text-text"
+            className="flex shrink-0 items-center gap-1.5 text-base font-bold tracking-tight text-text sm:gap-2 sm:text-lg"
           >
-            <Disc3 className="h-6 w-6 text-accent" aria-hidden="true" />
+            <Disc3 className="h-5 w-5 text-accent sm:h-6 sm:w-6" aria-hidden="true" />
             <span>Soundshelf</span>
           </Link>
           <nav aria-label="Main navigation" className="hidden items-center gap-4 sm:flex">
@@ -74,19 +74,19 @@ export function NavBar() {
           </div>
         </form>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <button
             type="button"
             onClick={() => setMobileSearchOpen((v) => !v)}
             aria-label={mobileSearchOpen ? 'Close search' : 'Open search'}
-            className="rounded-btn p-2 text-muted hover:bg-surface hover:text-text sm:hidden"
+            className="rounded-btn p-1.5 text-muted hover:bg-surface hover:text-text sm:hidden"
           >
-            {mobileSearchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
+            {mobileSearchOpen ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
           </button>
 
           <Link
             to="/search"
-            className="rounded-btn px-2 py-1.5 text-sm font-medium text-muted hover:text-text sm:hidden"
+            className="rounded-btn px-1.5 py-1 text-xs font-medium text-muted hover:text-text sm:hidden"
           >
             Browse
           </Link>
@@ -95,13 +95,13 @@ export function NavBar() {
             type="button"
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="rounded-btn border border-border bg-surface p-2 text-text hover:border-accent/60"
+            className="rounded-btn border border-border bg-surface p-1.5 text-text hover:border-accent/60 sm:p-2"
           >
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
 
           {user ? (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <span className="hidden text-sm font-medium text-text sm:inline">{user.name}</span>
               <Button
                 variant="secondary"
@@ -109,22 +109,23 @@ export function NavBar() {
                 onClick={handleLogout}
                 loading={logout.isPending}
                 aria-label="Log out"
+                className="px-2 py-1 sm:px-3 sm:py-1.5"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
                 <span className="hidden sm:inline">Log out</span>
               </Button>
             </div>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 sm:gap-2">
               <Link
                 to="/login"
-                className="rounded-btn border border-border bg-surface px-3 py-1.5 text-sm font-medium text-text hover:border-accent/60"
+                className="whitespace-nowrap rounded-btn border border-border bg-surface px-2 py-1 text-xs font-medium text-text hover:border-accent/60 sm:px-3 sm:py-1.5 sm:text-sm"
               >
                 Log in
               </Link>
               <Link
                 to="/signup"
-                className="rounded-btn bg-accent px-3 py-1.5 text-sm font-medium text-accent-fg hover:opacity-90"
+                className="whitespace-nowrap rounded-btn bg-accent px-2 py-1 text-xs font-medium text-accent-fg hover:opacity-90 sm:px-3 sm:py-1.5 sm:text-sm"
               >
                 Sign up
               </Link>
