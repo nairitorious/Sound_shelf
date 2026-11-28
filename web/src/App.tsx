@@ -2,10 +2,13 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { Layout } from './components/layout/Layout';
 import { AdminRoute, ProtectedRoute } from './components/ProtectedRoute';
 import { AlbumPage } from './pages/AlbumPage';
+import { CartPage } from './pages/CartPage';
+import { CheckoutPage } from './pages/CheckoutPage';
 import { ComingSoonPage } from './pages/ComingSoonPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { OrderConfirmationPage } from './pages/OrderConfirmationPage';
 import { RouteErrorPage } from './pages/RouteErrorPage';
 import { SearchPage } from './pages/SearchPage';
 import { SignupPage } from './pages/SignupPage';
@@ -24,12 +27,12 @@ const router = createBrowserRouter([
       { path: 'artist/:id', element: <ComingSoonPage title="Artist" />, errorElement: <RouteErrorPage /> },
       { path: 'login', element: <LoginPage />, errorElement: <RouteErrorPage /> },
       { path: 'signup', element: <SignupPage />, errorElement: <RouteErrorPage /> },
-      { path: 'cart', element: <ComingSoonPage title="Cart" />, errorElement: <RouteErrorPage /> },
+      { path: 'cart', element: <CartPage />, errorElement: <RouteErrorPage /> },
       {
         path: 'checkout',
         element: (
           <ProtectedRoute>
-            <ComingSoonPage title="Checkout" />
+            <CheckoutPage />
           </ProtectedRoute>
         ),
         errorElement: <RouteErrorPage />,
@@ -38,7 +41,7 @@ const router = createBrowserRouter([
         path: 'order/:id/confirmation',
         element: (
           <ProtectedRoute>
-            <ComingSoonPage title="Order confirmation" />
+            <OrderConfirmationPage />
           </ProtectedRoute>
         ),
         errorElement: <RouteErrorPage />,

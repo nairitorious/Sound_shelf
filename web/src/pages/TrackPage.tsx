@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Music, Play } from 'lucide-react';
+import { Check, Music, Play, ShoppingBag } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { EmptyState } from '../components/states/EmptyState';
 import { ErrorState } from '../components/states/ErrorState';
@@ -7,13 +7,17 @@ import { Skeleton } from '../components/states/Skeleton';
 import { TrackRow } from '../components/TrackRow';
 import { Button } from '../components/ui/Button';
 import { PriceTag } from '../components/ui/PriceTag';
+import { useCart } from '../hooks/useCart';
 import { apiFetch } from '../lib/api';
 import { formatDuration } from '../lib/format';
 import type { AlbumDetailDTO, TrackDTO } from '../lib/types';
+import { useCartStore } from '../store/cart';
 import { usePlayer } from '../store/player';
 
 export function TrackPage() {
   const { id } = useParams<{ id: string }>();
+  const { addItem, isInCart, isAdding } = useCart();
+  const openDrawer = useCartStore((s) => s.openDrawer);
   const currentTrackId = usePlayer((s) =>
     s.index >= 0 && s.index < s.queue.length ? s.queue[s.index].id : null,
   );
@@ -98,7 +102,7 @@ export function TrackPage() {
               {track.album.title}
             </Link>
           </p>
-          <div className="flex flex-wrap items-center gap-4 pt-2">
+          <div className="flex flex-wrap items-center gap-3 pt-2">
             <PriceTag paise={track.pricePaise} className="text-xl font-bold text-text" />
             <Button
               disabled={!track.previewUrl}
@@ -113,6 +117,26 @@ export function TrackPage() {
               <Play className="h-4 w-4" aria-hidden="true" />
               {currentTrackId === track.id && isPlaying ? 'Pause preview' : 'Play preview'}
             </Button>
+            {track.owned ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-success/15 px-3 py-1.5 text-sm font-medium text-success">
+                <Check className="h-4 w-4" aria-hidden="true" />
+                Owned
+              </span>
+            ) : isInCart('TRACK', track.id) ? (
+              <Button variant="secondary" onClick={openDrawer}>
+                <Check className="h-4 w-4 text-accent" aria-hidden="true" />
+                In cart
+              </Button>
+            ) : (
+              <Button
+                variant="secondary"
+                loading={isAdding}
+                onClick={() => addItem('TRACK', track.id)}
+              >
+                <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                Add to cart
+              </Button>
+            )}
           </div>
         </div>
       </div>

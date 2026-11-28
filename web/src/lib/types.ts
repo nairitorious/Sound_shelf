@@ -65,3 +65,52 @@ export interface SearchResponseDTO {
   albums: AlbumSummaryDTO[];
   artists: ArtistDTO[];
 }
+
+export interface CartItemDTO {
+  id: string;
+  itemType: 'TRACK' | 'ALBUM';
+  itemId: string;
+  title: string;
+  artistName: string;
+  coverUrl: string;
+  pricePaise: number;
+}
+
+export interface CartDTO {
+  items: CartItemDTO[];
+  totalPaise: number;
+  itemCount: number;
+}
+
+export interface OrderItemDTO {
+  itemType: 'TRACK' | 'ALBUM';
+  itemId: string;
+  title: string;
+  artistName: string;
+  pricePaise: number;
+}
+
+export interface OrderDTO {
+  id: string;
+  receiptNumber: string;
+  status: 'PENDING' | 'PAID' | 'FAILED';
+  totalPaise: number;
+  currency: 'INR';
+  createdAt: string;
+  paidAt: string | null;
+  provider: string;
+  items: OrderItemDTO[];
+}
+
+export interface PaymentChallengeDTO {
+  provider: 'mock' | 'razorpay';
+  providerOrderId: string;
+  amountPaise: number;
+  currency: 'INR';
+  keyId?: string;
+}
+
+export interface CreateOrderResponseDTO {
+  order: OrderDTO;
+  payment: PaymentChallengeDTO;
+}

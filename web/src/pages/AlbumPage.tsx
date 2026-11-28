@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Disc3, Play } from 'lucide-react';
+import { Check, Disc3, Play, ShoppingBag } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { EmptyState } from '../components/states/EmptyState';
 import { ErrorState } from '../components/states/ErrorState';
@@ -7,12 +7,16 @@ import { Skeleton } from '../components/states/Skeleton';
 import { TrackRow } from '../components/TrackRow';
 import { Button } from '../components/ui/Button';
 import { PriceTag } from '../components/ui/PriceTag';
+import { useCart } from '../hooks/useCart';
 import { apiFetch } from '../lib/api';
 import type { AlbumDetailDTO } from '../lib/types';
+import { useCartStore } from '../store/cart';
 import { usePlayer } from '../store/player';
 
 export function AlbumPage() {
   const { id } = useParams<{ id: string }>();
+  const { addItem, isInCart, isAdding } = useCart();
+  const openDrawer = useCartStore((s) => s.openDrawer);
   const currentTrackId = usePlayer((s) =>
     s.index >= 0 && s.index < s.queue.length ? s.queue[s.index].id : null,
   );
@@ -66,6 +70,8 @@ export function AlbumPage() {
   }
 
   const releaseYear = new Date(album.releaseDate).getFullYear();
+  const albumOwned = album.trackCount > 0 && album.ownedTrackCount === album.trackCount;
+  const albumInCart = isInCart('ALBUM', album.id);
 
   return (
     <div className="space-y-8">
@@ -89,7 +95,7 @@ export function AlbumPage() {
             by <span className="font-medium text-text">{album.artist.name}</span> ·{' '}
             {album.trackCount} tracks
           </p>
-          <div className="flex flex-wrap items-center gap-4 pt-2">
+          <div className="flex flex-wrap items-center gap-3 pt-2">
             <PriceTag paise={album.pricePaise} className="text-xl font-bold text-text" />
             <Button
               disabled={album.tracks.length === 0}
@@ -102,6 +108,26 @@ export function AlbumPage() {
               <Play className="h-4 w-4" aria-hidden="true" />
               Play album
             </Button>
+            {albumOwned ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-success/15 px-3 py-1.5 text-sm font-medium text-success">
+                <Check className="h-4 w-4" aria-hidden="true" />
+                Owned
+              </span>
+            ) : albumInCart ? (
+              <Button variant="secondary" onClick={openDrawer}>
+                <Check className="h-4 w-4 text-accent" aria-hidden="true" />
+                In cart
+              </Button>
+            ) : (
+              <Button
+                variant="secondary"
+                loading={isAdding}
+                onClick={() => addItem('ALBUM', album.id)}
+              >
+                <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                Add album to cart
+              </Button>
+            )}
           </div>
         </div>
       </div>

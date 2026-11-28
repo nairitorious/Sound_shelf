@@ -10,11 +10,16 @@ export interface CartItemRefInput {
 }
 
 export async function getOrCreateCart(userId: string) {
-  return prisma.cart.upsert({
-    where: { userId },
-    update: {},
-    create: { userId },
-  });
+  const existing = await prisma.cart.findUnique({ where: { userId } });
+  if (existing) return existing;
+  try {
+    return await prisma.cart.create({ data: { userId } });
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+      return prisma.cart.findUniqueOrThrow({ where: { userId } });
+    }
+    throw err;
+  }
 }
 
 export async function resolveCartItems(
@@ -187,14 +192,8 @@ export async function addItemToUserCart(
   itemType: 'TRACK' | 'ALBUM',
   itemId: string,
 ): Promise<void> {
-  try {
-    await prisma.cartItem.create({
-      data: { cartId, itemType, itemId },
-    });
-  } catch (err) {
-    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
-      return;
-    }
-    throw err;
-  }
+  await prisma.cartItem.createMany({
+    data: [{ cartId, itemType, itemId }],
+    skipDuplicates: true,
+  });
 }
