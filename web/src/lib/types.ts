@@ -34,6 +34,8 @@ export interface AlbumSummaryDTO {
   trackCount: number;
   featured: boolean;
   artist: ArtistRef;
+  ownedTrackCount: number;
+  inWishlist: boolean;
 }
 
 export interface TrackDTO {
@@ -50,6 +52,8 @@ export interface TrackDTO {
     coverUrl: string;
   };
   artist: ArtistRef;
+  owned: boolean;
+  inWishlist: boolean;
 }
 
 export interface AlbumDetailDTO extends AlbumSummaryDTO {

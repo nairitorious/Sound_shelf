@@ -58,6 +58,8 @@ function makeTrack(id: string, previewUrl: string | null = `http://localhost:900
       id: 'artist-1',
       name: 'Neon Harbor',
     },
+    owned: false,
+    inWishlist: false,
   };
 }
 

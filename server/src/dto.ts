@@ -30,6 +30,8 @@ export interface AlbumSummaryDTO {
   trackCount: number;
   featured: boolean;
   artist: ArtistRef;
+  ownedTrackCount: number;
+  inWishlist: boolean;
 }
 
 export interface TrackDTO {
@@ -46,6 +48,8 @@ export interface TrackDTO {
     coverUrl: string;
   };
   artist: ArtistRef;
+  owned: boolean;
+  inWishlist: boolean;
 }
 
 export interface AlbumDetailDTO extends AlbumSummaryDTO {
@@ -87,18 +91,21 @@ export function toArtistDTO(artist: {
   };
 }
 
-export function toAlbumSummaryDTO(album: {
-  id: string;
-  title: string;
-  coverKey: string;
-  genre: string;
-  releaseDate: Date;
-  pricePaise: number;
-  featured: boolean;
-  artist: { id: string; name: string };
-  _count?: { tracks: number };
-  tracks?: unknown[];
-}): AlbumSummaryDTO {
+export function toAlbumSummaryDTO(
+  album: {
+    id: string;
+    title: string;
+    coverKey: string;
+    genre: string;
+    releaseDate: Date;
+    pricePaise: number;
+    featured: boolean;
+    artist: { id: string; name: string };
+    _count?: { tracks: number };
+    tracks?: unknown[];
+  },
+  viewer?: { ownedTrackCount?: number; inWishlist?: boolean },
+): AlbumSummaryDTO {
   return {
     id: album.id,
     title: album.title,
@@ -112,20 +119,25 @@ export function toAlbumSummaryDTO(album: {
       id: album.artist.id,
       name: album.artist.name,
     },
+    ownedTrackCount: viewer?.ownedTrackCount ?? 0,
+    inWishlist: viewer?.inWishlist ?? false,
   };
 }
 
-export function toTrackDTO(track: {
-  id: string;
-  title: string;
-  trackNo: number;
-  durationSec: number;
-  genre: string;
-  pricePaise: number;
-  previewKey: string | null;
-  album: { id: string; title: string; coverKey: string };
-  artist: { id: string; name: string };
-}): TrackDTO {
+export function toTrackDTO(
+  track: {
+    id: string;
+    title: string;
+    trackNo: number;
+    durationSec: number;
+    genre: string;
+    pricePaise: number;
+    previewKey: string | null;
+    album: { id: string; title: string; coverKey: string };
+    artist: { id: string; name: string };
+  },
+  viewer?: { owned?: boolean; inWishlist?: boolean },
+): TrackDTO {
   return {
     id: track.id,
     title: track.title,
@@ -143,37 +155,58 @@ export function toTrackDTO(track: {
       id: track.artist.id,
       name: track.artist.name,
     },
+    owned: viewer?.owned ?? false,
+    inWishlist: viewer?.inWishlist ?? false,
   };
 }
 
-export function toAlbumDetailDTO(album: {
-  id: string;
-  title: string;
-  coverKey: string;
-  genre: string;
-  releaseDate: Date;
-  pricePaise: number;
-  featured: boolean;
-  artist: { id: string; name: string };
-  tracks: {
+export function toAlbumDetailDTO(
+  album: {
     id: string;
     title: string;
-    trackNo: number;
-    durationSec: number;
+    coverKey: string;
     genre: string;
+    releaseDate: Date;
     pricePaise: number;
-    previewKey: string | null;
+    featured: boolean;
     artist: { id: string; name: string };
-  }[];
-}): AlbumDetailDTO {
+    tracks: {
+      id: string;
+      title: string;
+      trackNo: number;
+      durationSec: number;
+      genre: string;
+      pricePaise: number;
+      previewKey: string | null;
+      artist: { id: string; name: string };
+    }[];
+  },
+  viewer?: {
+    ownedTrackIds?: Set<string>;
+    wishlistedTrackIds?: Set<string>;
+    inWishlist?: boolean;
+  },
+): AlbumDetailDTO {
   const sortedTracks = [...album.tracks].sort((a, b) => a.trackNo - b.trackNo);
+  const ownedTrackCount = viewer?.ownedTrackIds
+    ? sortedTracks.filter((t) => viewer.ownedTrackIds!.has(t.id)).length
+    : 0;
   return {
-    ...toAlbumSummaryDTO(album),
+    ...toAlbumSummaryDTO(album, {
+      ownedTrackCount,
+      inWishlist: viewer?.inWishlist ?? false,
+    }),
     tracks: sortedTracks.map((track) =>
-      toTrackDTO({
-        ...track,
-        album: { id: album.id, title: album.title, coverKey: album.coverKey },
-      }),
+      toTrackDTO(
+        {
+          ...track,
+          album: { id: album.id, title: album.title, coverKey: album.coverKey },
+        },
+        {
+          owned: viewer?.ownedTrackIds?.has(track.id) ?? false,
+          inWishlist: viewer?.wishlistedTrackIds?.has(track.id) ?? false,
+        },
+      ),
     ),
   };
 }

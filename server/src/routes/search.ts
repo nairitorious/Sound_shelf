@@ -3,8 +3,10 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { toAlbumSummaryDTO, toArtistDTO, toTrackDTO } from '../dto';
 import { asyncHandler } from '../errors';
+import { optionalAuth } from '../middleware/auth';
 import { validate } from '../middleware/validate';
 import { prisma } from '../prisma';
+import { getViewerCatalogState } from '../services/viewerState';
 
 export const searchRouter = Router();
 
@@ -46,6 +48,7 @@ function rankAndSlice<T>(items: T[], getTitle: (item: T) => string, qLower: stri
 
 searchRouter.get(
   '/search',
+  optionalAuth,
   validate({ query: searchQuerySchema }),
   asyncHandler(async (req, res) => {
     const { q, genre, minPrice, maxPrice, limit } =
@@ -97,10 +100,29 @@ searchRouter.get(
       }),
     ]);
 
+    const rankedTracks = rankAndSlice(tracks, (t) => t.title, qLower, limit);
+    const rankedAlbums = rankAndSlice(albums, (a) => a.title, qLower, limit);
+    const rankedArtists = rankAndSlice(artists, (a) => a.name, qLower, limit);
+
+    const viewer = await getViewerCatalogState(req.user?.id, {
+      trackIds: rankedTracks.map((t) => t.id),
+      albumIds: rankedAlbums.map((a) => a.id),
+    });
+
     res.json({
-      tracks: rankAndSlice(tracks, (t) => t.title, qLower, limit).map(toTrackDTO),
-      albums: rankAndSlice(albums, (a) => a.title, qLower, limit).map(toAlbumSummaryDTO),
-      artists: rankAndSlice(artists, (a) => a.name, qLower, limit).map(toArtistDTO),
+      tracks: rankedTracks.map((track) =>
+        toTrackDTO(track, {
+          owned: viewer.ownedTrackIds.has(track.id),
+          inWishlist: viewer.wishlistedTrackIds.has(track.id),
+        }),
+      ),
+      albums: rankedAlbums.map((album) =>
+        toAlbumSummaryDTO(album, {
+          ownedTrackCount: viewer.ownedCountByAlbum.get(album.id) ?? 0,
+          inWishlist: viewer.wishlistedAlbumIds.has(album.id),
+        }),
+      ),
+      artists: rankedArtists.map(toArtistDTO),
     });
   }),
 );

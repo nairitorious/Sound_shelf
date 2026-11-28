@@ -1,7 +1,8 @@
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app';
-import { createCatalogFixture, resetDb } from './helpers';
+import { prisma } from '../src/prisma';
+import { createCatalogFixture, createUser, loginAs, resetDb } from './helpers';
 
 function assertNoSensitiveKeys(obj: unknown, path = 'root'): void {
   if (obj === null || typeof obj !== 'object') return;
@@ -132,5 +133,51 @@ describe('Catalog API', () => {
     expect(artistDetail.body.albums).toHaveLength(2);
     expect(artistDetail.body.popularTracks).toHaveLength(5);
     assertNoSensitiveKeys(artistDetail.body);
+  });
+
+  it('returns ownership and wishlist flags per user and defaults to false/0 for anonymous', async () => {
+    const { albums, tracks } = await createCatalogFixture();
+    const { user: owner, password: ownerPassword } = await createUser({ email: 'owner@example.com' });
+    const { user: other, password: otherPassword } = await createUser({ email: 'other@example.com' });
+
+    const order = await prisma.order.create({
+      data: {
+        userId: owner.id,
+        status: 'PAID',
+        totalPaise: tracks[0].pricePaise,
+        provider: 'mock',
+        paidAt: new Date(),
+      },
+    });
+    await prisma.libraryItem.create({
+      data: { userId: owner.id, trackId: tracks[0].id, orderId: order.id },
+    });
+    await prisma.wishlistItem.create({
+      data: { userId: owner.id, itemType: 'ALBUM', itemId: albums[0].id },
+    });
+
+    const anonTrack = await request(app).get(`/api/v1/tracks/${tracks[0].id}`);
+    expect(anonTrack.body.owned).toBe(false);
+    expect(anonTrack.body.inWishlist).toBe(false);
+
+    const ownerAgent = await loginAs(app, owner.email, ownerPassword);
+    const ownerTrack = await ownerAgent.get(`/api/v1/tracks/${tracks[0].id}`);
+    expect(ownerTrack.body.owned).toBe(true);
+
+    const ownerAlbum = await ownerAgent.get(`/api/v1/albums/${albums[0].id}`);
+    expect(ownerAlbum.body.ownedTrackCount).toBe(1);
+    expect(ownerAlbum.body.inWishlist).toBe(true);
+    expect(ownerAlbum.body.tracks[0].owned).toBe(true);
+    expect(ownerAlbum.body.tracks[1].owned).toBe(false);
+
+    const ownerSearch = await ownerAgent.get('/api/v1/search?q=neon');
+    expect(ownerSearch.body.tracks.find((t: { id: string }) => t.id === tracks[0].id)?.owned).toBe(true);
+
+    const otherAgent = await loginAs(app, other.email, otherPassword);
+    const otherTrack = await otherAgent.get(`/api/v1/tracks/${tracks[0].id}`);
+    expect(otherTrack.body.owned).toBe(false);
+    const otherAlbum = await otherAgent.get(`/api/v1/albums/${albums[0].id}`);
+    expect(otherAlbum.body.ownedTrackCount).toBe(0);
+    expect(otherAlbum.body.inWishlist).toBe(false);
   });
 });

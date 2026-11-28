@@ -8,8 +8,10 @@ import {
   toTrackDTO,
 } from '../dto';
 import { AppError, asyncHandler } from '../errors';
+import { optionalAuth } from '../middleware/auth';
 import { validate } from '../middleware/validate';
 import { prisma } from '../prisma';
+import { getViewerCatalogState } from '../services/viewerState';
 
 export const catalogRouter = Router();
 
@@ -93,6 +95,7 @@ catalogRouter.get(
 
 catalogRouter.get(
   '/albums',
+  optionalAuth,
   validate({ query: albumsQuerySchema }),
   asyncHandler(async (req, res) => {
     const { genre, artistId, featured, sort, page, limit } =
@@ -118,8 +121,17 @@ catalogRouter.get(
       prisma.album.count({ where }),
     ]);
 
+    const viewer = await getViewerCatalogState(req.user?.id, {
+      albumIds: rows.map((a) => a.id),
+    });
+
     res.json({
-      items: rows.map(toAlbumSummaryDTO),
+      items: rows.map((album) =>
+        toAlbumSummaryDTO(album, {
+          ownedTrackCount: viewer.ownedCountByAlbum.get(album.id) ?? 0,
+          inWishlist: viewer.wishlistedAlbumIds.has(album.id),
+        }),
+      ),
       page,
       limit,
       total,
@@ -129,6 +141,7 @@ catalogRouter.get(
 
 catalogRouter.get(
   '/albums/:id',
+  optionalAuth,
   validate({ params: idParamsSchema }),
   asyncHandler(async (req, res) => {
     const { id } = req.params as z.infer<typeof idParamsSchema>;
@@ -149,12 +162,24 @@ catalogRouter.get(
       throw new AppError(404, 'NOT_FOUND', 'Album not found');
     }
 
-    res.json(toAlbumDetailDTO(album));
+    const viewer = await getViewerCatalogState(req.user?.id, {
+      albumIds: [album.id],
+      trackIds: album.tracks.map((t) => t.id),
+    });
+
+    res.json(
+      toAlbumDetailDTO(album, {
+        ownedTrackIds: viewer.ownedTrackIds,
+        wishlistedTrackIds: viewer.wishlistedTrackIds,
+        inWishlist: viewer.wishlistedAlbumIds.has(album.id),
+      }),
+    );
   }),
 );
 
 catalogRouter.get(
   '/tracks',
+  optionalAuth,
   validate({ query: tracksQuerySchema }),
   asyncHandler(async (req, res) => {
     const { genre, albumId, artistId, minPrice, maxPrice, sort, page, limit } =
@@ -189,8 +214,17 @@ catalogRouter.get(
       prisma.track.count({ where }),
     ]);
 
+    const viewer = await getViewerCatalogState(req.user?.id, {
+      trackIds: rows.map((t) => t.id),
+    });
+
     res.json({
-      items: rows.map(toTrackDTO),
+      items: rows.map((track) =>
+        toTrackDTO(track, {
+          owned: viewer.ownedTrackIds.has(track.id),
+          inWishlist: viewer.wishlistedTrackIds.has(track.id),
+        }),
+      ),
       page,
       limit,
       total,
@@ -200,6 +234,7 @@ catalogRouter.get(
 
 catalogRouter.get(
   '/tracks/:id',
+  optionalAuth,
   validate({ params: idParamsSchema }),
   asyncHandler(async (req, res) => {
     const { id } = req.params as z.infer<typeof idParamsSchema>;
@@ -215,12 +250,22 @@ catalogRouter.get(
       throw new AppError(404, 'NOT_FOUND', 'Track not found');
     }
 
-    res.json(toTrackDTO(track));
+    const viewer = await getViewerCatalogState(req.user?.id, {
+      trackIds: [track.id],
+    });
+
+    res.json(
+      toTrackDTO(track, {
+        owned: viewer.ownedTrackIds.has(track.id),
+        inWishlist: viewer.wishlistedTrackIds.has(track.id),
+      }),
+    );
   }),
 );
 
 catalogRouter.get(
   '/artists/:id',
+  optionalAuth,
   validate({ params: idParamsSchema }),
   asyncHandler(async (req, res) => {
     const { id } = req.params as z.infer<typeof idParamsSchema>;
@@ -250,10 +295,25 @@ catalogRouter.get(
       }),
     ]);
 
+    const viewer = await getViewerCatalogState(req.user?.id, {
+      albumIds: albums.map((a) => a.id),
+      trackIds: popularTracks.map((t) => t.id),
+    });
+
     res.json({
       artist: toArtistDTO(artist),
-      albums: albums.map(toAlbumSummaryDTO),
-      popularTracks: popularTracks.map(toTrackDTO),
+      albums: albums.map((album) =>
+        toAlbumSummaryDTO(album, {
+          ownedTrackCount: viewer.ownedCountByAlbum.get(album.id) ?? 0,
+          inWishlist: viewer.wishlistedAlbumIds.has(album.id),
+        }),
+      ),
+      popularTracks: popularTracks.map((track) =>
+        toTrackDTO(track, {
+          owned: viewer.ownedTrackIds.has(track.id),
+          inWishlist: viewer.wishlistedTrackIds.has(track.id),
+        }),
+      ),
     });
   }),
 );
