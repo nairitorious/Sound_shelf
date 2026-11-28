@@ -1,10 +1,11 @@
 import { config } from '../config';
 import { mockProvider } from './mock';
 import type { PaymentProvider } from './provider';
+import { razorpayProvider } from './razorpay';
 
 export function getProvider(): PaymentProvider {
-  if (config.PAYMENT_PROVIDER === 'mock') {
-    return mockProvider;
+  if (config.PAYMENT_PROVIDER === 'razorpay') {
+    return razorpayProvider;
   }
-  throw new Error('Razorpay payment provider is not configured yet');
+  return mockProvider;
 }

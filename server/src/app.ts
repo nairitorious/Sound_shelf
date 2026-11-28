@@ -15,6 +15,7 @@ import { healthRouter } from './routes/health';
 import { libraryRouter } from './routes/library';
 import { ordersRouter } from './routes/orders';
 import { searchRouter } from './routes/search';
+import { createRazorpayWebhookHandler } from './routes/webhooks';
 import { wishlistRouter } from './routes/wishlist';
 
 export interface CreateAppOptions {
@@ -55,6 +56,15 @@ export function createApp(opts: CreateAppOptions = {}) {
       credentials: true,
     }),
   );
+
+  if (config.PAYMENT_PROVIDER === 'razorpay') {
+    app.post(
+      '/api/v1/webhooks/razorpay',
+      express.raw({ type: 'application/json' }),
+      createRazorpayWebhookHandler(config.RAZORPAY_WEBHOOK_SECRET),
+    );
+  }
+
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
 
