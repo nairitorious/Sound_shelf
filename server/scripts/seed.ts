@@ -144,7 +144,13 @@ async function main() {
   const rng = mulberry32(0x534f554e);
   const randInt = (min: number, max: number) => Math.floor(rng() * (max - min + 1)) + min;
 
-  // Clear catalog rows in FK-safe order (keep Users intact)
+  // Clear purchase and catalog rows in FK-safe order (keep Users intact)
+  await prisma.wishlistItem.deleteMany();
+  await prisma.libraryItem.deleteMany();
+  await prisma.orderItem.deleteMany();
+  await prisma.order.deleteMany();
+  await prisma.cartItem.deleteMany();
+  await prisma.cart.deleteMany();
   await prisma.track.deleteMany();
   await prisma.album.deleteMany();
   await prisma.artist.deleteMany();
