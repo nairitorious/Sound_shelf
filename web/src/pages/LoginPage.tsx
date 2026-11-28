@@ -5,7 +5,12 @@ import { useLogin } from '../hooks/useAuth';
 import { ApiError } from '../lib/api';
 
 function safeNextPath(nextParam: string | null): string {
-  if (!nextParam || !nextParam.startsWith('/') || nextParam.startsWith('//')) {
+  if (
+    !nextParam ||
+    !nextParam.startsWith('/') ||
+    nextParam.startsWith('//') ||
+    nextParam.startsWith('/\\')
+  ) {
     return '/';
   }
   return nextParam;

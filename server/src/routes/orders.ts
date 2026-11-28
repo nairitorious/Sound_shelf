@@ -18,9 +18,12 @@ const listOrdersQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });
 
+const verifyBodySchema = z.record(z.unknown()).default({});
+
 ordersRouter.post(
   '/orders',
   requireAuth,
+  validate({ body: z.record(z.unknown()).optional() }),
   asyncHandler(async (req, res) => {
     const result = await createOrderFromCart(req.user!.id);
     res.status(201).json(result);
@@ -30,7 +33,7 @@ ordersRouter.post(
 ordersRouter.post(
   '/orders/:id/verify',
   requireAuth,
-  validate({ params: idParamsSchema }),
+  validate({ params: idParamsSchema, body: verifyBodySchema }),
   asyncHandler(async (req, res) => {
     const { id } = req.params as z.infer<typeof idParamsSchema>;
     const order = await verifyOrderPayment(req.user!.id, id, req.body);
