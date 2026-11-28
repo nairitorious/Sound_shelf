@@ -72,6 +72,26 @@ export interface CartDTO {
   itemCount: number;
 }
 
+export interface OrderItemDTO {
+  itemType: 'TRACK' | 'ALBUM';
+  itemId: string;
+  title: string;
+  artistName: string;
+  pricePaise: number;
+}
+
+export interface OrderDTO {
+  id: string;
+  receiptNumber: string;
+  status: 'PENDING' | 'PAID' | 'FAILED';
+  totalPaise: number;
+  currency: 'INR';
+  createdAt: string;
+  paidAt: string | null;
+  provider: string;
+  items: OrderItemDTO[];
+}
+
 export interface Paged<T> {
   items: T[];
   page: number;
@@ -224,5 +244,48 @@ export function toAlbumDetailDTO(
         },
       ),
     ),
+  };
+}
+
+export function formatReceiptNumber(id: string, createdAt: Date): string {
+  const yyyy = createdAt.getUTCFullYear();
+  const mm = String(createdAt.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(createdAt.getUTCDate()).padStart(2, '0');
+  const suffix = id.replace(/-/g, '').slice(-6).toUpperCase();
+  return `SS-${yyyy}${mm}${dd}-${suffix}`;
+}
+
+export function toOrderDTO(order: {
+  id: string;
+  status: 'PENDING' | 'PAID' | 'FAILED';
+  totalPaise: number;
+  currency: string;
+  createdAt: Date;
+  paidAt: Date | null;
+  provider: string;
+  items: {
+    itemType: 'TRACK' | 'ALBUM';
+    itemId: string;
+    title: string;
+    artistName: string;
+    pricePaise: number;
+  }[];
+}): OrderDTO {
+  return {
+    id: order.id,
+    receiptNumber: formatReceiptNumber(order.id, order.createdAt),
+    status: order.status,
+    totalPaise: order.totalPaise,
+    currency: 'INR',
+    createdAt: order.createdAt.toISOString(),
+    paidAt: order.paidAt ? order.paidAt.toISOString() : null,
+    provider: order.provider,
+    items: order.items.map((item) => ({
+      itemType: item.itemType,
+      itemId: item.itemId,
+      title: item.title,
+      artistName: item.artistName,
+      pricePaise: item.pricePaise,
+    })),
   };
 }
