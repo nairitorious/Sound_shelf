@@ -45,6 +45,7 @@ export function createApp(opts: CreateAppOptions = {}) {
   const enableRateLimit =
     opts.rateLimit ?? (config.NODE_ENV !== 'test' && !disableViaEnv);
   const app = express();
+  app.set('trust proxy', 1);
 
   app.use(
     pinoHttp({
